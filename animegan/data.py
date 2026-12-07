@@ -1,4 +1,4 @@
-"""Anime Face Dataset loading (https://www.kaggle.com/datasets/soumikrakshit/anime-face-dataset)."""
+"""Anime Face Dataset loading (https://www.kaggle.com/datasets/soumikrakshit/anime-faces)."""
 import glob
 import os
 
@@ -7,7 +7,7 @@ import torchvision.transforms as T
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
-KAGGLE_DATASET = "soumikrakshit/anime-face-dataset"
+KAGGLE_DATASET = "soumikrakshit/anime-faces"
 
 
 def download_dataset():

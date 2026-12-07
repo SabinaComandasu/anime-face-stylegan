@@ -78,5 +78,5 @@ notebooks/
 - T. Kynkäänniemi et al. *Improved Precision and Recall Metric for Assessing Generative Models.* NeurIPS 2019.
 - J. Johnson, A. Alahi, L. Fei-Fei. *Perceptual Losses for Real-Time Style Transfer and Super-Resolution.* ECCV 2016.
 - E. Härkönen et al. *GANSpace: Discovering Interpretable GAN Controls.* NeurIPS 2020.
-- S. Rakshit. *Anime Face Dataset.* Kaggle, 2019. https://www.kaggle.com/datasets/soumikrakshit/anime-face-dataset
+- S. Rakshit. *Anime Face Dataset.* Kaggle, 2019. https://www.kaggle.com/datasets/soumikrakshit/anime-faces
 - M. Bhatia. *Generating Anime faces with GANs.* 2022.
