@@ -66,6 +66,9 @@ def _sync(src, dst):
 def train(cfg):
     seed_everything(cfg.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cpu" and not os.environ.get("ALLOW_CPU"):
+        raise SystemExit("No GPU available: training on CPU would take days. In Colab select "
+                         "Runtime > Change runtime type > T4 GPU (set ALLOW_CPU=1 to force CPU).")
     torch.backends.cudnn.benchmark = True
 
     run_dir = os.path.join(cfg.out_dir, cfg.run_name)
