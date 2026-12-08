@@ -26,6 +26,10 @@ class TrainConfig:
     ema_beta: float = 0.999          # generator EMA decay (0 = no EMA)
     perceptual_weight: float = 0.0   # VGG feature-matching loss weight (0 = off)
     hflip: int = 1                   # random horizontal flip augmentation
+    dedupe: int = 0                  # 0 = use the download as-is (every image appears twice),
+                                     # kept at 0 so all reported runs see the same data
+    sync_dir: str = ""               # if set, the run folder is copied here after every epoch
+                                     # (e.g. Google Drive) and restored from here on resume
     seed: int = 42
     num_workers: int = 2
     log_every: int = 50

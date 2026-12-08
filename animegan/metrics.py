@@ -87,7 +87,7 @@ class Evaluator:
         self.device = torch.device(device)
         self.batch_size = batch_size
         self.inception = FrechetInceptionDistance(feature=2048).inception.to(self.device).eval()
-        ds = AnimeFaces(data_root, hflip=False)
+        ds = AnimeFaces(data_root, hflip=False, dedupe=True)
         idx = np.random.default_rng(seed).choice(len(ds), size=min(n_real, len(ds)), replace=False)
         loader = DataLoader(Subset(ds, idx.tolist()), batch_size=batch_size, num_workers=num_workers)
         feats, sharp = [], []

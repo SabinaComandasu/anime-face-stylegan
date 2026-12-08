@@ -13,6 +13,7 @@ import copy
 import csv
 import json
 import os
+import shutil
 import time
 from dataclasses import asdict, fields
 
@@ -52,17 +53,33 @@ def _csv_writer(path, header):
     return f, w
 
 
+def _sync(src, dst):
+    """Copy a run folder; a failure (e.g. Google Drive disconnected) only prints a warning."""
+    try:
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"warning: could not copy {src} -> {dst}: {e}")
+        return False
+
+
 def train(cfg):
     seed_everything(cfg.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.backends.cudnn.benchmark = True
 
     run_dir = os.path.join(cfg.out_dir, cfg.run_name)
+    sync_dir = os.path.join(cfg.sync_dir, cfg.run_name) if cfg.sync_dir else ""
+    if sync_dir and not os.path.exists(os.path.join(run_dir, "last.pt")) \
+            and os.path.exists(os.path.join(sync_dir, "last.pt")):
+        print(f"[{cfg.run_name}] restoring run folder from {sync_dir}")
+        _sync(sync_dir, run_dir)
     os.makedirs(os.path.join(run_dir, "samples"), exist_ok=True)
     with open(os.path.join(run_dir, "config.json"), "w") as f:
         json.dump(asdict(cfg), f, indent=2)
 
-    loader = make_loader(cfg.data_root, cfg.batch_size, cfg.image_size, cfg.num_workers, cfg.seed, bool(cfg.hflip))
+    loader = make_loader(cfg.data_root, cfg.batch_size, cfg.image_size, cfg.num_workers, cfg.seed,
+                         bool(cfg.hflip), bool(cfg.dedupe))
     G, D = build_models(cfg)
     G, D = G.to(device), D.to(device)
     G_ema = copy.deepcopy(G).eval() if cfg.ema_beta > 0 else None
@@ -170,6 +187,8 @@ def train(cfg):
         os.replace(tmp, ckpt_path)
         print(f"[{cfg.run_name}] epoch {epoch + 1}/{cfg.epochs}  step {step}  "
               f"D {d_loss.item():.3f}  G {g_adv.item():.3f}  {epoch_time:.0f}s")
+        if sync_dir:
+            _sync(run_dir, sync_dir)
 
         if cfg.max_minutes > 0 and elapsed / 60 >= cfg.max_minutes:
             print(f"[{cfg.run_name}] time budget reached; re-run the same command to continue")
@@ -179,6 +198,8 @@ def train(cfg):
     epoch_file.close()
     if epoch + 1 >= cfg.epochs:
         torch.save({"G": sampler.state_dict(), "cfg": asdict(cfg)}, os.path.join(run_dir, "generator.pt"))
+        if sync_dir:
+            _sync(run_dir, sync_dir)
     return run_dir
 
 
