@@ -14,7 +14,26 @@ from PIL import Image
 from .viz import to_unit
 
 
-def build_explorer(G, n_components=6, n_pca_samples=20000, display_size=256):
+def _tolerant(slider):
+    """Let a slider accept an empty or out-of-range typed value (e.g. while typing a seed).
+
+    Gradio raises an error before the event handler runs in those cases; here an empty
+    box falls back to the slider's default and other numbers are clamped to its range.
+    """
+    original, default = slider.preprocess, slider.value
+
+    def preprocess(payload):
+        try:
+            payload = float(payload)
+        except (TypeError, ValueError):
+            payload = default
+        return original(min(max(payload, slider.minimum), slider.maximum))
+
+    slider.preprocess = preprocess
+    return slider
+
+
+def build_explorer(G,n_components=6, n_pca_samples=20000, display_size=256):
     import gradio as gr
 
     if not hasattr(G, "mapping"):
@@ -55,7 +74,7 @@ def build_explorer(G, n_components=6, n_pca_samples=20000, display_size=256):
                 pcs = [gr.Slider(-5, 5, value=0, step=0.25, label=f"principal direction {i + 1} (in std units)")
                        for i in range(n_components)]
             out = gr.Image(type="pil", label="generated face")
-        inputs = [seed, psi, seed2, cutoff, *pcs]
+        inputs = [_tolerant(c) for c in (seed, psi, seed2, cutoff, *pcs)]
         for c in inputs:
             c.change(render, inputs, out)
         rand.click(lambda: random.randint(0, 99999), None, seed)

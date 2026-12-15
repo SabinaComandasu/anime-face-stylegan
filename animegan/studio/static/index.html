@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chibi Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF5C9A'/%3E%3Cpath d='M16 6l2.6 6.4L25 15l-6.4 2.6L16 24l-2.6-6.4L7 15l6.4-2.6z' fill='%2315132E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5C9A"/><stop offset="1" stop-color="#8B7BFF"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Chibi Studio">
+    <svg viewBox="0 0 40 40" class="brand-mark" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="url(#g-brand)"/>
+      <path d="M20 8l3.2 8 8 3.2-8 3.2L20 31l-3.2-8.6-8-3.2 8-3.2z" fill="#15132E"/>
+    </svg>
+    <span><b>Chibi Studio</b><small>Create, edit and export faces from my trained GAN</small></span>
+  </a>
+  <div class="chips" id="model-chips"></div>
+  <nav class="topnav">
+    <a href="#tools">Tools</a>
+    <a href="#how">How it works</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ Studio ============ -->
+  <section class="studio">
+    <div class="stage">
+      <div class="frame" id="frame">
+        <img id="face" alt="Generated anime face" width="512" height="512">
+        <div class="frame-badge"><span class="dot"></span><span id="badge-text">Seed 31</span></div>
+        <div class="spinner" id="spinner" aria-hidden="true"></div>
+      </div>
+
+      <div class="stage-bar">
+        <div class="seed-nav">
+          <button class="icon-btn" id="prev" title="Previous seed (Left arrow)" data-icon="chevL"></button>
+          <div class="seed-readout"><small>SEED</small><b id="seed-big">31</b></div>
+          <button class="icon-btn" id="next" title="Next seed (Right arrow)" data-icon="chevR"></button>
+          <button class="btn btn-primary" id="random" title="Random face (Space)"><i data-icon="dice"></i>Surprise me</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="save" title="Save to your collection (S)"><i data-icon="heart"></i>Save</button>
+          <div class="split">
+            <a class="btn" id="download" download><i data-icon="download"></i>Download PNG</a>
+            <select id="dl-size" title="Download size">
+              <option value="256">256 px</option>
+              <option value="512" selected>512 px</option>
+              <option value="1024">1024 px</option>
+            </select>
+          </div>
+          <button class="btn" id="share" title="Copy a link that recreates this exact face"><i data-icon="link"></i>Copy link</button>
+        </div>
+      </div>
+
+      <div class="history">
+        <span class="label">Recent</span>
+        <div class="history-row" id="history"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <!-- Seed -->
+      <div class="card">
+        <div class="card-head">
+          <span class="ic ic-pink" data-icon="dice"></span>
+          <div><h3>Pick a face</h3><p>Every seed number is one face. The same seed always gives the same face.</p></div>
+        </div>
+        <div class="row">
+          <input type="number" id="seed" min="0" max="99999" step="1" value="31" aria-label="Seed">
+          <button class="btn btn-ghost" id="random2"><i data-icon="dice"></i>Random</button>
+        </div>
+        <div class="picks" id="picks"><span class="label">Good starting seeds</span></div>
+      </div>
+
+      <!-- Truncation -->
+      <div class="card">
+        <div class="card-head">
+          <span class="ic ic-violet" data-icon="target"></span>
+          <div><h3>Typical or unique</h3><p>Lower pulls the face towards the average face: cleaner, but faces look more alike. Higher gives more unusual faces and more mistakes.</p></div>
+        </div>
+        <div class="psi-viz" aria-hidden="true">
+          <svg viewBox="0 0 300 54" id="psi-svg">
+            <line x1="22" y1="27" x2="278" y2="27" stroke="#3A3670" stroke-width="2" stroke-dasharray="4 5"/>
+            <circle cx="22" cy="27" r="9" fill="#FF5C9A"/>
+            <text x="22" y="52" text-anchor="middle" class="svg-small">average</text>
+            <circle cx="278" cy="27" r="6" fill="none" stroke="#FFB547" stroke-width="2"/>
+            <text x="278" y="52" text-anchor="middle" class="svg-small">random face</text>
+            <circle id="psi-dot" cx="200" cy="27" r="8" fill="#8B7BFF" stroke="#F5F4FF" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="slider-row">
+          <span class="end">Typical</span>
+          <input type="range" id="psi" min="0" max="1.2" step="0.05" value="0.7" aria-label="Truncation psi">
+          <span class="end">Unique</span>
+          <output id="psi-out">ψ 0.70</output>
+        </div>
+      </div>
+
+      <!-- Mixing -->
+      <div class="card">
+        <div class="card-head">
+          <span class="ic ic-teal" data-icon="blend"></span>
+          <div><h3>Borrow from face B</h3><p>Take one part of another face and keep the rest of this one.</p></div>
+        </div>
+        <div class="mix">
+          <div class="mix-b">
+            <img id="face-b" alt="Face B" width="88" height="88">
+            <div>
+              <span class="label">Face B seed</span>
+              <div class="row tight">
+                <input type="number" id="seed2" min="0" max="99999" value="14" aria-label="Face B seed">
+                <button class="icon-btn small" id="random-b" title="Random face B" data-icon="dice"></button>
+              </div>
+            </div>
+          </div>
+          <div class="seg" id="mix" role="radiogroup" aria-label="What to borrow">
+            <button data-mix="none" class="on">Nothing</button>
+            <button data-mix="coarse">Pose &amp; shape</button>
+            <button data-mix="middle">Eyes &amp; hair</button>
+            <button data-mix="fine">Colors</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edits -->
+      <div class="card">
+        <div class="card-head">
+          <span class="ic ic-amber" data-icon="sliders"></span>
+          <div><h3>Edit the face</h3><p>Each slider moves along one direction the model learned by itself.</p></div>
+          <button class="link-btn" id="reset-edits">Reset</button>
+        </div>
+        <div id="edits" class="edits"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ============ Tools ============ -->
+  <section class="tools" id="tools">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="discover"><i data-icon="grid"></i><span class="t">Discover</span><small>Browse new faces</small></button>
+      <button class="tab" data-tab="variations"><i data-icon="sparkles"></i><span class="t">Variations</span><small>Faces like this one</small></button>
+      <button class="tab" data-tab="morph"><i data-icon="film"></i><span class="t">Morph</span><small>Animate A into B</small></button>
+      <button class="tab" data-tab="collection"><i data-icon="heart"></i><span class="t">Collection <span class="count" id="col-count">0</span></span><small>Your saved faces</small></button>
+    </div>
+
+    <div class="tab-panel on" id="tab-discover">
+      <div class="panel-head">
+        <p>Twelve random faces with your current Typical / unique setting. Click one to open it in the studio.</p>
+        <button class="btn" id="shuffle"><i data-icon="shuffle"></i>Shuffle</button>
+      </div>
+      <div class="tiles" id="discover"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-variations">
+      <div class="panel-head">
+        <p>Small random changes to the current face, with all your edits kept. Good for finding a better version of a face you like.</p>
+        <button class="btn" id="more-var"><i data-icon="shuffle"></i>More variations</button>
+      </div>
+      <div class="tiles" id="variations"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-morph">
+      <div class="morph">
+        <div class="morph-ends">
+          <figure><img id="morph-a" alt="Face A" width="120" height="120"><figcaption>Face A <b id="morph-a-seed"></b><small>the current face</small></figcaption></figure>
+          <svg viewBox="0 0 90 20" class="morph-arrow" aria-hidden="true"><path d="M2 10h80m-8-7 8 7-8 7" fill="none" stroke="#8B7BFF" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <figure><img id="morph-b" alt="Face B" width="120" height="120"><figcaption>Face B <b id="morph-b-seed"></b><small>set in “Borrow from face B”</small></figcaption></figure>
+        </div>
+        <div class="morph-out">
+          <img id="morph-gif" alt="Morph animation from face A to face B" width="256" height="256">
+          <div class="morph-actions">
+            <p>The model draws every in-between face, so the change is smooth. This shows that the model learned a continuous space of faces, not a list of pictures.</p>
+            <button class="btn btn-primary" id="make-morph"><i data-icon="film"></i>Make animation</button>
+            <a class="btn" id="dl-morph" download="anime-face-morph.gif" hidden><i data-icon="download"></i>Download GIF</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-collection">
+      <div class="panel-head">
+        <p>Faces you saved, with their exact settings. Click one to open it again. Saved in this browser only.</p>
+        <div class="row tight">
+          <button class="btn" id="export-sheet"><i data-icon="image"></i>Export as one image</button>
+          <button class="btn btn-ghost" id="clear-col"><i data-icon="trash"></i>Clear</button>
+        </div>
+      </div>
+      <div class="tiles" id="collection"></div>
+      <div class="empty" id="col-empty">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54S8 40 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 31-24 31z" fill="none" stroke="#3A3670" stroke-width="3"/></svg>
+        <p>Nothing saved yet. Press <b>Save</b> (or the S key) on a face you like.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ How it works ============ -->
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <p class="lead">Your settings change the inputs of the network. The network then draws a brand-new 64 × 64 face, which is enlarged for display.</p>
+    <div class="pipeline">
+      <svg viewBox="0 0 1180 210" role="img" aria-label="Seed, random numbers, mapping network, style, generator, face">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8B7BFF"/></marker>
+        </defs>
+        <g class="p-step">
+          <rect x="10" y="55" width="140" height="100" rx="16" fill="#221F48" stroke="#FF5C9A" stroke-width="2"/>
+          <text x="80" y="98" class="p-title">Seed</text><text x="80" y="124" class="p-sub">e.g. 31</text>
+        </g>
+        <path d="M152 105h40" stroke="#8B7BFF" stroke-width="2.5" marker-end="url(#arr)"/>
+        <g>
+          <rect x="198" y="40" width="150" height="130" rx="16" fill="#221F48" stroke="#3A3670" stroke-width="2"/>
+          <g fill="#8B7BFF">
+            <rect x="226" y="62" width="10" height="20" rx="3"/><rect x="242" y="70" width="10" height="12" rx="3"/><rect x="258" y="58" width="10" height="24" rx="3"/><rect x="274" y="74" width="10" height="8" rx="3"/><rect x="290" y="64" width="10" height="18" rx="3"/><rect x="306" y="68" width="10" height="14" rx="3"/>
+          </g>
+          <text x="273" y="122" class="p-title">256 numbers</text><text x="273" y="146" class="p-sub">random, from the seed</text>
+        </g>
+        <path d="M350 105h40" stroke="#8B7BFF" stroke-width="2.5" marker-end="url(#arr)"/>
+        <g>
+          <rect x="396" y="40" width="170" height="130" rx="16" fill="#6D5BD0"/>
+          <text x="481" y="98" class="p-title">Mapping network</text><text x="481" y="124" class="p-sub light">8 layers</text>
+        </g>
+        <path d="M568 105h40" stroke="#8B7BFF" stroke-width="2.5" marker-end="url(#arr)"/>
+        <g>
+          <rect x="614" y="40" width="170" height="130" rx="16" fill="#221F48" stroke="#FFB547" stroke-width="2"/>
+          <text x="699" y="90" class="p-title">Style</text><text x="699" y="114" class="p-sub">your edits, truncation</text><text x="699" y="134" class="p-sub">and face B go in here</text>
+        </g>
+        <path d="M786 105h40" stroke="#8B7BFF" stroke-width="2.5" marker-end="url(#arr)"/>
+        <g>
+          <rect x="832" y="40" width="170" height="130" rx="16" fill="#FF5C9A"/>
+          <text x="917" y="98" class="p-title dark">Generator</text><text x="917" y="124" class="p-sub dark">4 → 64 pixels</text>
+        </g>
+        <path d="M1004 105h40" stroke="#8B7BFF" stroke-width="2.5" marker-end="url(#arr)"/>
+        <g>
+          <rect x="1050" y="45" width="120" height="120" rx="14" fill="#221F48" stroke="#2EC4D3" stroke-width="2"/>
+          <image id="pipe-face" x="1060" y="55" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+      </svg>
+    </div>
+
+    <h2 class="sub">What you can make with it</h2>
+    <div class="uses">
+      <div class="use"><span class="ic ic-pink" data-icon="user"></span><h4>Avatars</h4><p>Download any face as a PNG up to 1024 px for a profile picture or a placeholder character.</p></div>
+      <div class="use"><span class="ic ic-violet" data-icon="pen"></span><h4>Character ideas</h4><p>Mix and edit faces to try hair colors, poses and styles before drawing a character.</p></div>
+      <div class="use"><span class="ic ic-teal" data-icon="film"></span><h4>Animations</h4><p>Export a smooth morph between two faces as a looping GIF.</p></div>
+      <div class="use"><span class="ic ic-amber" data-icon="link"></span><h4>Exact sharing</h4><p>A copied link stores every setting, so anyone with the studio gets the exact same face.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Chibi Studio · Deep Learning project 6.4 · StyleGAN-inspired GAN trained on 21,551 anime faces</span>
+  <span class="keys"><kbd>Space</kbd> random <kbd>←</kbd><kbd>→</kbd> seed <kbd>S</kbd> save</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
