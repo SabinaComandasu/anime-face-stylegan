@@ -6,3 +6,9 @@ data/
 *.pt
 *.tmp
 .gradio/
+colab_checkpoints/
+.venv/
+
+presentation/node_modules/
+presentation/_preview.pptx
+presentation/~$*
