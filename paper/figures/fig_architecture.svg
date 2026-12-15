@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="308" style="background:#fff" viewBox="0 0 640 205" xmlns="http://www.w3.org/2000/svg" font-size="11" fill="none" stroke="#000" stroke-width="0.9">
+  <defs><marker id="ar" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000" stroke="none"/></marker></defs>
+  <!-- mapping -->
+  <text x="20" y="22" fill="#000" stroke="none" font-style="italic">z</text>
+  <text x="29" y="22" fill="#000" stroke="none" font-size="8.5">&#8712; &#8477;</text><text x="52" y="17" fill="#000" stroke="none" font-size="7">256</text>
+  <line x1="35" y1="30" x2="35" y2="44" marker-end="url(#ar)"/>
+  <rect x="10" y="46" width="52" height="16"/><text x="36" y="58" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">PixelNorm</text>
+  <line x1="35" y1="62" x2="35" y2="72" marker-end="url(#ar)"/>
+  <rect x="10" y="74" width="52" height="72"/>
+  <text x="36" y="104" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">8 &#215; FC</text>
+  <text x="36" y="118" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">256 &#8594; 256</text>
+  <line x1="35" y1="146" x2="35" y2="160" marker-end="url(#ar)"/>
+  <text x="30" y="176" fill="#000" stroke="none" font-style="italic">w</text>
+  <text x="36" y="196" text-anchor="middle" fill="#000" stroke="none" font-size="9">mapping <tspan font-style="italic">f</tspan></text>
+  <line x1="44" y1="172" x2="96" y2="172"/>
+  <line x1="96" y1="172" x2="600" y2="172" stroke-dasharray="3 2"/>
+  <text x="604" y="175" fill="#000" stroke="none" font-size="9">A</text>
+  <!-- const -->
+  <rect x="78" y="40" width="44" height="34"/><text x="100" y="55" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">Const</text>
+  <text x="100" y="68" text-anchor="middle" fill="#000" stroke="none" font-size="9">4&#215;4&#215;256</text>
+  <line x1="122" y1="57" x2="136" y2="57" marker-end="url(#ar)"/>
+  <!-- blocks -->
+  <g id="blocks">
+    <rect x="138" y="30" width="78" height="54"/><text x="177" y="45" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">4&#215;4, 256</text>
+    <text x="177" y="60" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">2 style layers</text>
+    <text x="177" y="74" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">conv &#183; noise &#183; AdaIN</text>
+    <line x1="216" y1="57" x2="232" y2="57" marker-end="url(#ar)"/>
+    <rect x="234" y="30" width="78" height="54"/><text x="273" y="45" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">8&#215;8, 256</text>
+    <text x="273" y="60" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">&#8593;2, 2 style layers</text>
+    <line x1="312" y1="57" x2="328" y2="57" marker-end="url(#ar)"/>
+    <rect x="330" y="30" width="78" height="54"/><text x="369" y="45" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">16&#215;16, 256</text>
+    <text x="369" y="60" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">&#8593;2, 2 style layers</text>
+    <line x1="408" y1="57" x2="424" y2="57" marker-end="url(#ar)"/>
+    <rect x="426" y="30" width="78" height="54"/><text x="465" y="45" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">32&#215;32, 128</text>
+    <text x="465" y="60" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">&#8593;2, 2 style layers</text>
+    <line x1="504" y1="57" x2="520" y2="57" marker-end="url(#ar)"/>
+    <rect x="522" y="30" width="78" height="54"/><text x="561" y="45" text-anchor="middle" fill="#000" stroke="none" font-size="9.5">64&#215;64, 64</text>
+    <text x="561" y="60" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">&#8593;2, 2 style layers</text>
+  </g>
+  <!-- style inputs -->
+  <g stroke-dasharray="3 2">
+    <line x1="177" y1="172" x2="177" y2="86" marker-end="url(#ar)"/>
+    <line x1="273" y1="172" x2="273" y2="86" marker-end="url(#ar)"/>
+    <line x1="369" y1="172" x2="369" y2="86" marker-end="url(#ar)"/>
+    <line x1="465" y1="172" x2="465" y2="86" marker-end="url(#ar)"/>
+    <line x1="561" y1="172" x2="561" y2="86" marker-end="url(#ar)"/>
+  </g>
+  <g fill="#000" stroke="none" font-size="8.5" font-style="italic">
+    <text x="181" y="160">w</text><text x="277" y="160">w</text><text x="373" y="160">w</text><text x="469" y="160">w</text><text x="565" y="160">w</text>
+  </g>
+  <!-- toRGB skip -->
+  <g>
+    <line x1="200" y1="30" x2="200" y2="14"/><line x1="296" y1="30" x2="296" y2="14"/><line x1="392" y1="30" x2="392" y2="14"/><line x1="488" y1="30" x2="488" y2="14"/><line x1="584" y1="30" x2="584" y2="14"/>
+    <line x1="200" y1="14" x2="612" y2="14" marker-end="url(#ar)"/>
+  </g>
+  <text x="400" y="10" text-anchor="middle" fill="#000" stroke="none" font-size="8.5">1&#215;1 toRGB at each resolution, upsampled and summed (skip outputs)</text>
+  <text x="616" y="18" fill="#000" stroke="none" font-size="9">RGB</text>
+  <text x="616" y="30" fill="#000" stroke="none" font-size="8.5">64&#215;64</text>
+  <text x="369" y="120" text-anchor="middle" fill="#000" stroke="none" font-size="9">synthesis network: <tspan font-style="italic">L</tspan> = 10 style layers, per-pixel noise in every layer</text>
+</svg>
